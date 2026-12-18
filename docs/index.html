@@ -456,10 +456,11 @@
       overflow: hidden;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .video-shell video {
+    .video-shell iframe {
       display: block;
       width: 100%;
       aspect-ratio: 16 / 9;
+      border: 0;
       background: #080a0f;
     }
     .video-bar {
@@ -610,27 +611,39 @@
         </p>
 
         <div class="video-shell" data-lang="en">
-          <video controls preload="metadata" poster="poster-en.jpg">
-            <source src="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4" type="video/mp4">
-          </video>
+          <iframe
+            id="yt-en"
+            src="https://www.youtube-nocookie.com/embed/ngh4bO3mEFI?rel=0"
+            title="paiton-halo detailed configuration walkthrough (English)"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
           <div class="video-bar">
             <span>1080p · 6 min 09 s · English voiceover + synchronized captions (8 chapters)</span>
             <div class="video-actions">
+              <a href="https://www.youtube.com/watch?v=ngh4bO3mEFI" target="_blank" rel="noopener">Watch on YouTube</a>
+              <a href="https://www.youtube.com/watch?v=byq1GkrYECQ" target="_blank" rel="noopener">Version FR (YouTube)</a>
               <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4" download>Download EN MP4</a>
-              <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4" download>Download FR MP4</a>
             </div>
           </div>
         </div>
 
         <div class="video-shell" data-lang="fr">
-          <video controls preload="metadata" poster="poster-fr.jpg">
-            <source src="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4" type="video/mp4">
-          </video>
+          <iframe
+            id="yt-fr"
+            src="https://www.youtube-nocookie.com/embed/byq1GkrYECQ?rel=0"
+            title="paiton-halo explication détaillée de la configuration (Français)"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
           <div class="video-bar">
             <span>1080p · 5 min 09 s · Voix off française + sous-titres synchronisés (8 chapitres)</span>
             <div class="video-actions">
+              <a href="https://www.youtube.com/watch?v=byq1GkrYECQ" target="_blank" rel="noopener">Voir sur YouTube</a>
+              <a href="https://www.youtube.com/watch?v=ngh4bO3mEFI" target="_blank" rel="noopener">English version (YouTube)</a>
               <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4" download>Télécharger MP4 FR</a>
-              <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4" download>Télécharger MP4 EN</a>
             </div>
           </div>
         </div>
@@ -1011,7 +1024,8 @@ python3 bench/verify_correctness.py --api-key "$PAITON_API_KEY" --src /path/to/y
       const btnFr = document.getElementById("btn-fr");
       function setLang(lang) {
         const isFr = lang === "fr";
-        document.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch (_) {} });
+        const hiddenFrame = document.getElementById(isFr ? "yt-en" : "yt-fr");
+        if (hiddenFrame) { hiddenFrame.src = hiddenFrame.src; }
         document.body.classList.toggle("lang-fr", isFr);
         document.documentElement.lang = isFr ? "fr" : "en";
         btnEn.classList.toggle("active", !isFr);
