@@ -3,3 +3,6 @@ __pycache__/
 *.env
 api.env
 .DS_Store
+video/node_modules/
+video/out/
+video/public/audio/*.mp3

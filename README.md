@@ -2,6 +2,10 @@
 
 **Presentation page:** [bacarndiaye.github.io/paiton-halo](https://bacarndiaye.github.io/paiton-halo/)
 
+**Detailed explainer videos (1080p, 8 chapters):**
+- **English (6 min 09 s):** [Download / Watch `paiton-halo-explainer-en.mp4`](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4)
+- **Français (5 min 09 s):** [Télécharger / Voir `paiton-halo-explainer-fr.mp4`](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4)
+
 `paiton-halo` is a small, production-hardened overlay on top of [Eliovp-BV/paiton-vllm-plugin](https://github.com/Eliovp-BV/paiton-vllm-plugin) (`r2.4`) built specifically for dual-GPU **AMD Strix Halo + Radeon AI PRO R9700** Linux workstations (tested on a Minisforum MS-S1 MAX with Ryzen AI MAX+ 395, 128 GB unified LPDDR5X, Radeon 8060S iGPU, and an external Radeon AI PRO R9700 32 GB over OCuLink/PCIe Gen3 x4).
 
 Stock Paiton assumes a single R9700 with no iGPU visible and blocks combining `--extend-cache` with `--vision`. On a Strix Halo host that also runs a second Vulkan inference worker on the 8060S iGPU, naive tuning runs straight into three failure modes: a 1,024-page kernel slowdown threshold in the KV pager, PCIe Gen3 x4 block thrashing under 10+ coding agents, and host RAM exhaustion that pushes the iGPU worker into swap.

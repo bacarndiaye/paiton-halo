@@ -449,6 +449,47 @@
     footer a { color: var(--muted); text-decoration: none; }
     footer a:hover { color: var(--text); }
 
+    .video-shell {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .video-shell video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080a0f;
+    }
+    .video-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .video-bar .video-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .video-bar a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-elev);
+    }
+    .video-bar a:hover { border-color: var(--accent); color: #fff; }
+
     /* Language visibility */
     [data-lang="fr"] { display: none; }
     body.lang-fr [data-lang="en"] { display: none; }
@@ -476,6 +517,7 @@
         <span>paiton-halo</span>
       </a>
       <nav class="nav-links">
+        <a class="hide-sm" href="#walkthrough"><span data-lang="en">Video</span><span data-lang="fr">Vidéo</span></a>
         <a class="hide-sm" href="#topology"><span data-lang="en">Topology</span><span data-lang="fr">Topologie</span></a>
         <a class="hide-sm" href="#benchmarks"><span data-lang="en">Telemetry</span><span data-lang="fr">Mesures</span></a>
         <a class="hide-sm" href="#postmortem"><span data-lang="en">Engineering</span><span data-lang="fr">Décisions</span></a>
@@ -516,6 +558,10 @@
             <span data-lang="en">View on GitHub</span>
             <span data-lang="fr">Voir sur GitHub</span>
           </a>
+          <a class="btn" href="#walkthrough">
+            <span data-lang="en">Watch explainer video</span>
+            <span data-lang="fr">Voir la vidéo explicative</span>
+          </a>
           <a class="btn" href="#quickstart">
             <span data-lang="en">Deploy on your host</span>
             <span data-lang="fr">Déployer sur votre machine</span>
@@ -550,6 +596,46 @@
         </div>
       </div>
     </div>
+
+    <!-- VIDEO WALKTHROUGH -->
+    <section id="walkthrough">
+      <div class="wrap">
+        <h2 data-lang="en">Detailed configuration walkthrough (EN &amp; FR)</h2>
+        <h2 data-lang="fr">Vidéo explicative détaillée de la configuration (FR &amp; EN)</h2>
+        <p class="section-intro" data-lang="en">
+          Full 8-chapter technical breakdown covering the dual-GPU topology, the 1,024-page KV host threshold, engine profile flags, the 65-line entrypoint overlay, Linux systemd hardening, and live correctness proof. Switch EN / FR in the header to change video language.
+        </p>
+        <p class="section-intro" data-lang="fr">
+          Présentation technique complète en 8 chapitres : topologie dual-GPU, seuil des 1 024 pages du cache KV hôte, profil moteur, patch d'entrypoint (~65 lignes), durcissement Linux systemd et preuves d'exactitude en production. Utilisez le sélecteur EN / FR en haut pour changer de langue.
+        </p>
+
+        <div class="video-shell" data-lang="en">
+          <video controls preload="metadata" poster="poster-en.jpg">
+            <source src="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4" type="video/mp4">
+          </video>
+          <div class="video-bar">
+            <span>1080p · 6 min 09 s · English voiceover + synchronized captions (8 chapters)</span>
+            <div class="video-actions">
+              <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4" download>Download EN MP4</a>
+              <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4" download>Download FR MP4</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-shell" data-lang="fr">
+          <video controls preload="metadata" poster="poster-fr.jpg">
+            <source src="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4" type="video/mp4">
+          </video>
+          <div class="video-bar">
+            <span>1080p · 5 min 09 s · Voix off française + sous-titres synchronisés (8 chapitres)</span>
+            <div class="video-actions">
+              <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4" download>Télécharger MP4 FR</a>
+              <a href="https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4" download>Télécharger MP4 EN</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- TOPOLOGY -->
     <section id="topology">
@@ -925,6 +1011,7 @@ python3 bench/verify_correctness.py --api-key "$PAITON_API_KEY" --src /path/to/y
       const btnFr = document.getElementById("btn-fr");
       function setLang(lang) {
         const isFr = lang === "fr";
+        document.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch (_) {} });
         document.body.classList.toggle("lang-fr", isFr);
         document.documentElement.lang = isFr ? "fr" : "en";
         btnEn.classList.toggle("active", !isFr);

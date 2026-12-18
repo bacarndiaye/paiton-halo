@@ -1,0 +1,251 @@
+{
+  "lang": "fr",
+  "fps": 30,
+  "transitionFrames": 15,
+  "totalDurationInFrames": 9274,
+  "totalDurationSec": 309.13,
+  "scenes": [
+    {
+      "id": "01_intro",
+      "audioFile": "audio/fr_01_intro.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 27.96,
+      "durationInFrames": 875,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 14.435,
+          "text": "Bienvenue dans paiton-halo : une surcouche Paiton r2.4 durcie pour la production, conçue sur mesure pour les stations AMD Strix Halo dotées de 128 gigaoctets de RAM unifiée et d'une carte externe Radeon AI PRO R9700 connectée en OCuLink."
+        },
+        {
+          "start": 14.385,
+          "end": 28.312,
+          "text": "Sous 15 agents de codage simultanés, cette configuration réduit la latence moyenne de 143 secondes à 19,9 secondes, supprime toutes les préemptions et reprend une session de 138 000 tokens depuis la RAM hôte en 1,66 seconde, au bit près."
+        }
+      ]
+    },
+    {
+      "id": "02_topology",
+      "audioFile": "audio/fr_02_topology.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 39.456,
+      "durationInFrames": 1220,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 4.836,
+          "text": "L'architecture matérielle découpe la machine en deux domaines d'inférence isolés."
+        },
+        {
+          "start": 4.786,
+          "end": 12.451,
+          "text": "Sur le port 8000, la R9700 externe fait tourner Qwen4-35B-A3B sous ROCm avec Paiton r2.4."
+        },
+        {
+          "start": 12.451,
+          "end": 25.93,
+          "text": "Ses 32 gigaoctets de GDDR6 dédiée servent les agents de codage, la vision et la réflexion, tout en déchargeant les blocs de cache KV inactifs vers la RAM hôte via le lien OCuLink PCIe Gen3 x4 à environ 2,2 gigaoctets par seconde."
+        },
+        {
+          "start": 25.93,
+          "end": 36.626,
+          "text": "Sur le port 8001, le GPU intégré Radeon 8060S exécute une instance llama.cpp Vulkan distincte sur la mémoire unifiée LPDDR5X pour les requêtes de chat en production."
+        },
+        {
+          "start": 36.626,
+          "end": 39.798,
+          "text": "Les deux GPU cohabitent sans jamais se perturber."
+        }
+      ]
+    },
+    {
+      "id": "03_host_cache",
+      "audioFile": "audio/fr_03_host_cache.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 40.584,
+      "durationInFrames": 1254,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 6.31,
+          "text": "Notre principale découverte concerne le seuil des 1 024 pages dans le pager KV en RAM hôte de Paiton."
+        },
+        {
+          "start": 6.26,
+          "end": 21.921,
+          "text": "Au départ, allouer 48 gigaoctets de cache hôte créait 2 557 pages au total, forçant Paiton sur un chemin de calcul lent, consommant 2,8 gigaoctets de VRAM sur la R9700 uniquement pour l'arène de clés, et réduisant le cache sur carte à 273 blocs."
+        },
+        {
+          "start": 21.921,
+          "end": 28.513,
+          "text": "En calibrant le cache hôte à 12 gigaoctets, le total tombe à 969 pages, sous la barre des 1 024."
+        },
+        {
+          "start": 28.513,
+          "end": 40.918,
+          "text": "Les noyaux rapides se réactivent, l'arène de clés chute de 75 pour cent à 703 mégaoctets, et le cache sur carte grimpe de 32 pour cent à 407 blocs, soit 833 000 tokens directement en GDDR6."
+        }
+      ]
+    },
+    {
+      "id": "04_engine_profile",
+      "audioFile": "audio/fr_04_engine_profile.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 36.768,
+      "durationInFrames": 1139,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 4.671,
+          "text": "Regardons maintenant le profil moteur et les options de lancement en détail."
+        },
+        {
+          "start": 4.621,
+          "end": 13.253,
+          "text": "Nous utilisons les poids 3bit-lowrefusal avec la réflexion et la vision activées, tout en conservant l'arbre de brouillon spéculatif Q4 sans limite de contexte."
+        },
+        {
+          "start": 13.253,
+          "end": 17.581,
+          "text": "Point essentiel : nous imposons exact-prefill plutôt que fast-prefill."
+        },
+        {
+          "start": 17.581,
+          "end": 26.131,
+          "text": "La garde G5 d'upstream a montré que fast-prefill modifie les réponses lors d'une reprise depuis la RAM hôte et provoque une fuite VRAM vision de 650 mégaoctets."
+        },
+        {
+          "start": 26.131,
+          "end": 37.121,
+          "text": "Nous retirons aussi COPY16 pour rester sur 7 brouillons, conservons la marge VRAM de 1 024 mégaoctets, et plafonnons max-num-seqs à 4 afin d'éviter toute saturation OCuLink sous forte concurrence."
+        }
+      ]
+    },
+    {
+      "id": "05_entrypoint",
+      "audioFile": "audio/fr_05_entrypoint.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 38.424,
+      "durationInFrames": 1189,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 7.148,
+          "text": "Tout le projet reste facile à maintenir : c'est une surcouche d'environ 65 lignes sur l'image r2.4 officielle."
+        },
+        {
+          "start": 7.098,
+          "end": 19.315,
+          "text": "Dans container_entrypoint.py, nous apportons quatre ajustements ciblés : d'abord, la reconnaissance de l'identifiant PCI 0x1002:0x1586 de l'iGPU Strix Halo au démarrage."
+        },
+        {
+          "start": 19.315,
+          "end": 26.107,
+          "text": "Ensuite, l'autorisation de combiner extend-cache RAM et vision tout en laissant intactes toutes les gardes d'exactitude d'upstream."
+        },
+        {
+          "start": 26.107,
+          "end": 33.253,
+          "text": "Troisièmement, la sélection stricte de la R9700 par son UUID ROCm avec une boucle d'attente OCuLink au boot."
+        },
+        {
+          "start": 33.253,
+          "end": 38.76,
+          "text": "Enfin, la lecture de la clé API depuis un fichier d'environnement 0600 hors dépôt Git."
+        }
+      ]
+    },
+    {
+      "id": "06_systemd",
+      "audioFile": "audio/fr_06_systemd.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 39.672,
+      "durationInFrames": 1226,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 5.461,
+          "text": "Côté système Linux, trois unités systemd fiabilisent la station en continu."
+        },
+        {
+          "start": 5.411,
+          "end": 13.241,
+          "text": "r9700-compute.service verrouille le profil énergétique DPM de la R9700 en mode COMPUTE 5 dès le démarrage."
+        },
+        {
+          "start": 13.241,
+          "end": 25.282,
+          "text": "paiton-hsa-watch.service surveille journalctl pour détecter les erreurs HSA ou de file GPU et redémarre Paiton automatiquement — indispensable car le endpoint HTTP health reste en 200 OK lors d'un blocage HSA silencieux."
+        },
+        {
+          "start": 25.282,
+          "end": 40.022,
+          "text": "Enfin, sur le conteneur 8060S, les directives cgroup v2 MemorySwapMax=0 et MemoryLow=16G ramènent le swap Vulkan de 7,5 gigaoctets à zéro kilooctet, sans dupliquer en RAM le fichier GGUF de 34 gigaoctets avec mlock."
+        }
+      ]
+    },
+    {
+      "id": "07_telemetry",
+      "audioFile": "audio/fr_07_telemetry.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 45.624,
+      "durationInFrames": 1405,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 5.143,
+          "text": "Voici les mesures réelles relevées en production sous 15 agents de codage simultanés."
+        },
+        {
+          "start": 5.093,
+          "end": 8.772,
+          "text": "Les préemptions tombent de 6 574 à zéro."
+        },
+        {
+          "start": 8.772,
+          "end": 15.553,
+          "text": "La latence moyenne chute de 86 pour cent, passant de 143,2 secondes à 19,9 secondes."
+        },
+        {
+          "start": 15.553,
+          "end": 22.616,
+          "text": "La VRAM libre sur la R9700 remonte à 3,33 gigaoctets et le swap de l'iGPU reste à zéro kilooctet."
+        },
+        {
+          "start": 22.616,
+          "end": 45.977,
+          "text": "Comme la vitesse ne vaut rien sans justesse, verify_correctness.py contrôle chaque chemin critique : la reprise d'une session de 138 000 tokens depuis la RAM hôte sur 66 blocs sort une réponse identique au caractère près en 1,66 seconde ; les calculs Python avec réflexion font 4 sur 4 ; un prompt de 103 000 tokens sous 7 décodeurs actifs répond en 15,36 secondes ; et la vision multi-images passe dans les deux modes."
+        }
+      ]
+    },
+    {
+      "id": "08_quickstart",
+      "audioFile": "audio/fr_08_quickstart.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 34.488,
+      "durationInFrames": 1071,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 3.622,
+          "text": "Déployer paiton-halo ne demande que quatre étapes."
+        },
+        {
+          "start": 3.572,
+          "end": 22.581,
+          "text": "Clonez le dépôt, enregistrez votre clé API dans un fichier d'environnement privé en droits 0600, lancez scripts/deploy.sh avec l'UUID ROCm de votre R9700 pour construire l'image et installer les unités systemd, puis exécutez verify_correctness.py sur votre propre code pour valider la reprise exacte depuis la RAM hôte."
+        },
+        {
+          "start": 22.581,
+          "end": 28.548,
+          "text": "paiton-halo est open source sous licence Apache 2.0, basé sur Paiton r2.4 d'ElioVP."
+        },
+        {
+          "start": 28.548,
+          "end": 34.833,
+          "text": "Retrouvez tout le code et la documentation complète sur bacarndiaye.github.io/paiton-halo."
+        }
+      ]
+    }
+  ]
+}
