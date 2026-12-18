@@ -1,0 +1,16 @@
+paiton-halo
+Copyright (c) 2026 Bacar Ndiaye
+
+This project is derived from and built on top of:
+- Eliovp-BV/paiton-vllm-plugin (https://github.com/Eliovp-BV/paiton-vllm-plugin),
+  licensed under the Apache License, Version 2.0.
+- The upstream container image
+  ghcr.io/eliovp/paiton-vllm-plugin:qwen4-35b-a3b-rocm10-vllm029-20261214-r2.4,
+  which ships the Paiton RDNA4 (gfx1201) native kernels, vLLM 0.29, and ROCm 10.
+- Qwen4-35B-A3B model weights and checkpoints remain subject to their respective
+  upstream licenses.
+- Secondary iGPU reference unit uses ghcr.io/ggml-org/llama.cpp:server-vulkan
+  (MIT License).
+
+Native `.so` kernels inside the upstream container image are not modified or
+redistributed in this repository.

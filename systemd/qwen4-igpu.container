@@ -1,0 +1,27 @@
+# Optional second engine on the Strix Halo Radeon 8060S iGPU (llama.cpp Vulkan).
+# Keeps the R9700 dedicated to paiton-halo while preventing the iGPU worker from ever swapping.
+# Verify which /dev/dri/renderD* maps to PCI 1002:1586 on your host before enabling.
+[Unit]
+Description=Qwen4-35B-A3B llama.cpp Vulkan on Strix Halo 8060S iGPU
+After=network-online.target
+
+[Container]
+Image=ghcr.io/ggml-org/llama.cpp:server-vulkan
+ContainerName=qwen4-igpu
+AddDevice=/dev/dri/renderD129
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/qwen4-igpu/api.env
+PodmanArgs=--ulimit memlock=-1:-1
+PublishPort=127.0.0.1:8001:8080
+Volume=/data/models/qwen4-gguf:/models:ro
+Exec=-m /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -a qwen4 -ngl 999 -fa on --jinja -c 65536 --parallel 2 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --metrics --host 0.0.0.0 --port 8080
+
+[Service]
+TimeoutStartSec=900
+Restart=on-failure
+RestartSec=30
+MemorySwapMax=0
+MemoryLow=16G
+
+[Install]
+WantedBy=default.target

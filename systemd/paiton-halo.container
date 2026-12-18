@@ -1,0 +1,30 @@
+# paiton-halo (r2.4): Qwen4-35B-A3B on AMD Radeon AI PRO R9700 + Strix Halo (128 GB RAM).
+# Replace GPU-<YOUR-R9700-ROCM-UUID> with the output of: rocm_agent_enumerator / rocminfo (or podman run ... amd-smi).
+# Put PAITON_API_KEY=<secret> inside ~/.config/paiton-halo/api.env (chmod 600).
+# If an HSA queue error ever recurs on 3bit-lowrefusal, add: Environment=PAITON_Q4_TREE=0
+[Unit]
+Description=paiton-halo: Qwen4-35B-A3B on R9700 + 12 GiB host extend-cache
+After=network-online.target
+
+[Container]
+Image=localhost/paiton-halo:r2.4
+ContainerName=paiton
+AddDevice=/dev/kfd
+AddDevice=/dev/dri
+SecurityLabelDisable=true
+Environment=ROCR_VISIBLE_DEVICES=GPU-<YOUR-R9700-ROCM-UUID>
+EnvironmentFile=%h/.config/paiton-halo/api.env
+PodmanArgs=--ipc=host
+PublishPort=127.0.0.1:8000:8000
+Volume=/data/models/paiton/qwen4-35b:/models/cache
+Exec=--weights 3bit-lowrefusal --vision --extend-cache ram --host-cache-gib 12 --exact-prefill --thinking on --max-num-seqs 4
+
+[Service]
+# Wait for external OCuLink / eGPU dock to enumerate (up to 3 min).
+ExecStartPre=/bin/sh -c 'for i in $(seq 90); do lspci -d 1002:7551 | grep -q . && exit 0; sleep 2; done; exit 1'
+TimeoutStartSec=3600
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target
