@@ -1,0 +1,115 @@
+{
+  "lang": "fr",
+  "fps": 30,
+  "transitionFrames": 15,
+  "totalDurationInFrames": 2714,
+  "totalDurationSec": 90.47,
+  "scenes": [
+    {
+      "id": "01_hook",
+      "audioFile": "audio/fr500_1.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 22.584,
+      "durationInFrames": 717,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 3.2,
+          "text": "Cinq cent quatre-vingt-quatre tokens par seconde."
+        },
+        {
+          "start": 3.55,
+          "end": 11.237,
+          "text": "C'est ce que cette carte graphique AMD Radeon AI PRO R9700 vient de sortir, seule, sur une station de 128 gigaoctets."
+        },
+        {
+          "start": 11.637,
+          "end": 14.85,
+          "text": "Pas un cluster, pas deux cartes : une seule."
+        },
+        {
+          "start": 15.25,
+          "end": 22.512,
+          "text": "Et le tableau de bord ci-dessous montre 488 tokens par seconde avec deux requêtes actives, et un pic à 584."
+        }
+      ]
+    },
+    {
+      "id": "02_why",
+      "audioFile": "audio/fr500_2.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 28.68,
+      "durationInFrames": 900,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 2.65,
+          "text": "Trois décisions portent ce chiffre."
+        },
+        {
+          "start": 3,
+          "end": 16.6,
+          "text": "D'abord, la réserve KV hébergée dans la RAM hôte est dimensionnée à douze gigaoctets : carte plus hôte restent sous 969 pages, sous le seuil rapide de 1024, et l'arène de clés de la carte tombe de 2809 à 703 mégaoctets."
+        },
+        {
+          "start": 17,
+          "end": 21.55,
+          "text": "Ensuite, le préfixe exact reste obligatoire : aucune relecture perdue."
+        },
+        {
+          "start": 21.95,
+          "end": 28.612,
+          "text": "Enfin, quatre séquences actives au lieu de huit : zéro préemption, zéro délestage sur le Gen 3 x4."
+        }
+      ]
+    },
+    {
+      "id": "03_logs",
+      "audioFile": "audio/fr500_3.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 22.656,
+      "durationInFrames": 719,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 3.687,
+          "text": "Les journaux du serveur le confirment, chaque seconde."
+        },
+        {
+          "start": 4.037,
+          "end": 11.1,
+          "text": "La lecture de prompt monte jusqu'à 1318 tokens par seconde, quand la mémoire préfixe sert 98 pour cent des tokens."
+        },
+        {
+          "start": 11.5,
+          "end": 15.55,
+          "text": "La génération atteint 192 tokens par seconde par requête."
+        },
+        {
+          "start": 15.95,
+          "end": 22.6,
+          "text": "Et le décodeur spéculatif envoie 517 tokens par seconde au vérificateur, dont 43 pour cent acceptés."
+        }
+      ]
+    },
+    {
+      "id": "04_outro",
+      "audioFile": "audio/fr500_4.mp3",
+      "leadInFrames": 12,
+      "audioDurationSec": 12.792,
+      "durationInFrames": 423,
+      "cues": [
+        {
+          "start": 0.5,
+          "end": 6.612,
+          "text": "Le tout tient dans une surcouche de quarante lignes de Python sur Paiton r2.4 : paiton-halo, sur GitHub."
+        },
+        {
+          "start": 6.962,
+          "end": 12.725,
+          "text": "Une carte AMD, 128 gigaoctets de RAM unifiée, et plus de 500 tokens par seconde."
+        }
+      ]
+    }
+  ]
+}

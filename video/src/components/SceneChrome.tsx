@@ -106,11 +106,13 @@ export const SceneShell: React.FC<{
   readonly chapterIndex: number; // 0..7
   readonly cues: readonly Cue[];
   readonly glowColor?: string;
+  readonly chapters?: readonly string[];
   readonly children: React.ReactNode;
-}> = ({ lang, chapterIndex, cues, glowColor = COLORS.cyan, children }) => {
+}> = ({ lang, chapterIndex, cues, glowColor = COLORS.cyan, chapters, children }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const chapterName = COPY[lang].chapters[chapterIndex];
+  const chapterList = chapters ?? COPY[lang].chapters;
+  const chapterName = chapterList[chapterIndex];
   const progress = Math.min(1, frame / Math.max(1, durationInFrames));
 
   return (
@@ -207,7 +209,7 @@ export const SceneShell: React.FC<{
         {/* Chapter pills & lang badge */}
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            {COPY[lang].chapters.map((_, i) => (
+            {chapterList.map((_, i) => (
               <div
                 key={i}
                 style={{
@@ -253,7 +255,7 @@ export const SceneShell: React.FC<{
               border: `1px solid ${COLORS.cyan}44`,
             }}
           >
-            0{chapterIndex + 1}/08 · {chapterName}
+            0{chapterIndex + 1}/0{chapterList.length} · {chapterName}
           </span>
 
           <span
