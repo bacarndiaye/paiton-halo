@@ -1,0 +1,35 @@
+[
+ {"id":"hook","lines":[
+  {"fr":"888 tokens par seconde, avec une seule carte graphique.","en":"888 tokens per second, on a single graphics card."},
+  {"fr":"C'est une Radeon AI PRO R9700 de 32 Go, branchée à un mini-PC. La courbe vient de son vrai journal, le 22 décembre.","frSay":"C'est une carte Radeon AI Pro R 9700, avec 32 gigaoctets de mémoire, branchée à un mini PC. La courbe vient de son vrai journal, le 22 décembre.","en":"It's a 32 GB Radeon AI PRO R9700, plugged into a mini PC. The curve comes from its real log, on December 22nd.","enSay":"It's a 32 gigabyte Radeon AI Pro R 9700, plugged into a mini PC. The curve comes from its real log, on December 22nd."},
+  {"fr":"Voyons d'où vient ce chiffre, et ce que la carte fait le reste du temps.","en":"Let's see where that number comes from, and what the card does the rest of the time."}]},
+ {"id":"dash","lines":[
+  {"fr":"Le même serveur, la veille, avec deux requêtes en même temps.","en":"The same server, the day before, with two requests at once."},
+  {"fr":"488 tokens par seconde à cet instant, 584 au plus haut du graphe.","en":"488 tokens per second at that moment, 584 at the top of the graph."},
+  {"fr":"La carte est à 100 %, et consomme 278 watts sur les 300 autorisés.","en":"The card is at 100%, drawing 278 of its 300 watts."}]},
+ {"id":"rounds","lines":[
+  {"fr":"Le secret, c'est d'écrire plusieurs tokens à chaque passage sur la carte.","en":"The trick is to write several tokens on every pass through the card."},
+  {"fr":"Un petit modèle, le brouillon, propose 7 tokens d'avance.","en":"A small model, the draft, guesses 7 tokens ahead."},
+  {"fr":"Le grand modèle, Qwen4 35B, les vérifie tous en un seul passage. Il garde les bons, jette la suite, et ajoute un token à lui.","frSay":"Le grand modèle, Qwen 4, 35 milliards de paramètres, les vérifie tous en un seul passage. Il garde les bons, jette la suite, et ajoute un token à lui.","en":"The big model, Qwen4 35B, checks them all in one pass. It keeps the good ones, drops the rest, and adds one of its own.","enSay":"The big model, Qwen 4, 35 B, checks them all in one pass. It keeps the good ones, drops the rest, and adds one of its own."},
+  {"fr":"Pendant la pointe, la carte faisait 116 vérifications par seconde, et gardait 7,64 tokens à chaque fois. Cela donne 888.","en":"During the peak, the card ran 116 checks per second and kept 7.64 tokens each time. That makes 888."}]},
+ {"id":"bench","lines":[
+  {"fr":"La vitesse dépend donc du texte à écrire. Nous avons mesuré deux tâches.","en":"So the speed depends on the text being written. We measured two tasks."},
+  {"fr":"Écrire du nouveau code : environ une proposition sur deux est bonne. 347 tokens par seconde avec une requête, 544 avec deux, 831 avec quatre.","en":"Writing new code: about half of the guesses are right. 347 tokens per second with one request, 544 with two, 831 with four."},
+  {"fr":"Réécrire un fichier en renommant un champ : 96 % des propositions sont bonnes. 559, 904, puis 1 296 tokens par seconde.","frSay":"Réécrire un fichier en renommant un champ : 96 % des propositions sont bonnes. 559, 904, puis 1296 tokens par seconde.","en":"Rewriting a file to rename a field: 96% of the guesses are right. 559, 904, then 1,296 tokens per second."},
+  {"fr":"On passe donc les 500 dès deux requêtes de nouveau code, ou avec une seule réécriture.","en":"So we pass 500 with two requests of new code, or with a single rewrite."}]},
+ {"id":"halo","lines":[
+  {"fr":"Le moteur et le brouillon viennent de Paiton, le projet d'Eliovp. paiton-halo l'adapte à notre machine.","frSay":"Le moteur et le brouillon viennent de Païton, le projet d'Élio VP. Païton Halo l'adapte à notre machine.","en":"The engine and the draft model come from Paiton, by Eliovp. paiton-halo adapts it for our machine.","enSay":"The engine and the draft model come from Paiton, by Elio VP. Paiton Halo adapts it for our machine."},
+  {"fr":"Un : l'image d'origine refusait un PC qui a aussi une puce graphique intégrée. Ce blocage est levé.","en":"One: the original image refused a PC that also has an integrated graphics chip. We lifted that block."},
+  {"fr":"Deux : l'arbre de brouillons, qui explore plusieurs suites à la fois, est activé sur nos poids 3 bits.","en":"Two: the draft tree, which explores several continuations at once, is turned on for our 3-bit weights."},
+  {"fr":"Trois : la réserve en mémoire vive passe de 48 à 12 Go. On descend à 980 pages, sous la limite de 1 024 où la carte garde ses noyaux rapides.","frSay":"Trois : la réserve en mémoire vive passe de 48 à 12 gigaoctets. On descend à 980 pages, sous la limite de 1024 où la carte garde ses noyaux rapides.","en":"Three: the reserve in system RAM goes from 48 to 12 GB. That brings us down to 980 pages, under the 1,024 limit where the card keeps its fast kernels.","enSay":"Three: the reserve in system RAM goes from 48 to 12 gigabytes. That brings us down to 980 pages, under the 1,024 limit where the card keeps its fast kernels."}]},
+ {"id":"read","lines":[
+  {"fr":"Mais un agent de code lit bien plus qu'il n'écrit. En moins de quatre jours : 7 milliards de tokens lus, pour 18 millions écrits.","en":"But a coding agent reads far more than it writes. In under four days: 7 billion tokens read, for 18 million written."},
+  {"fr":"85 % de cette lecture était déjà en cache.","en":"85% of that reading was already in the cache."},
+  {"fr":"À froid, la carte lit près de 10 000 tokens par seconde : 138 000 tokens en 14 secondes.","frSay":"À froid, la carte lit près de 10000 tokens par seconde : 138000 tokens en 14 secondes.","en":"From cold, the card reads almost 10,000 tokens per second: 138,000 tokens in 14 seconds."},
+  {"fr":"La même session revient en 1,1 seconde depuis la carte, et en 1,7 seconde depuis la mémoire vive.","en":"The same session comes back in 1.1 seconds from the card, and in 1.7 seconds from system RAM."}]},
+ {"id":"real","lines":[
+  {"fr":"Au quotidien, les pointes restent rares. En presque quatre jours, la carte a dépassé 500 tokens par seconde pendant 17 minutes au total.","en":"Day to day, the peaks are rare. In almost four days, the card went over 500 tokens per second for 17 minutes in total."},
+  {"fr":"Le reste du temps, elle lit, elle attend, ou elle écrit du texte moins prévisible.","en":"The rest of the time it reads, it waits, or it writes less predictable text."}]},
+ {"id":"outro","lines":[
+  {"fr":"Le code, les réglages et le banc d'essai sont sur GitHub, dans paiton-halo. Lancez le banc chez vous, et donnez-nous votre chiffre.","frSay":"Le code, les réglages et le banc d'essai sont sur GitHub, dans Païton Halo. Lancez le banc chez vous, et donnez-nous votre chiffre.","en":"The code, the settings and the benchmark are on GitHub, in paiton-halo. Run it on your machine, and tell us your number.","enSay":"The code, the settings and the benchmark are on GitHub, in Paiton Halo. Run it on your machine, and tell us your number."}]}
+]

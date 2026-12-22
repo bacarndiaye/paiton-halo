@@ -1,9 +1,7 @@
 import React from "react";
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
 import { PaitonHaloVideo, TIMELINES } from "./PaitonHaloVideo";
-import { PaitonHalo500Video } from "./PaitonHalo500Video";
-import timeline500 from "./data/timeline_500_fr.json";
-import timeline500En from "./data/timeline_500_en.json";
+import { SpeedThumbnail, SpeedVideo, speedFrames } from "./SpeedVideo";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -26,24 +24,20 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
         defaultProps={{ lang: "fr" }}
       />
-      <Composition
-        id="PaitonHalo500FR"
-        component={PaitonHalo500Video}
-        durationInFrames={timeline500.totalDurationInFrames}
-        fps={timeline500.fps}
-        width={1920}
-        height={1080}
-        defaultProps={{ lang: "fr" }}
-      />
-      <Composition
-        id="PaitonHalo500EN"
-        component={PaitonHalo500Video}
-        durationInFrames={timeline500En.totalDurationInFrames}
-        fps={timeline500En.fps}
-        width={1920}
-        height={1080}
-        defaultProps={{ lang: "en" }}
-      />
+      {(["fr", "en"] as const).map((lang) => (
+        <React.Fragment key={lang}>
+          <Composition
+            id={`Speed-${lang}`}
+            component={SpeedVideo}
+            durationInFrames={speedFrames(lang)}
+            fps={30}
+            width={1920}
+            height={1080}
+            defaultProps={{ lang }}
+          />
+          <Still id={`SpeedThumbnail-${lang}`} component={SpeedThumbnail} width={1280} height={720} defaultProps={{ lang }} />
+        </React.Fragment>
+      ))}
     </>
   );
 };

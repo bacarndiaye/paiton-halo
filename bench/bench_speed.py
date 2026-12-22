@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Total generation speed at 1, 2 and 4 requests at once: new code vs rewriting a file (median of --reps runs)."""
+
+import argparse
+import concurrent.futures
+import os
+import statistics
+import time
+
+from bench_code import SAMPLE_GO, call_stream, fetch_metrics
+
+DRAFTED = "vllm:spec_decode_num_draft_tokens_total"
+ACCEPTED = "vllm:spec_decode_num_accepted_tokens_total"
+
+SOURCE = "\n".join(f"// Section {i}\n{SAMPLE_GO.replace('Invoice', f'Invoice{i}')}" for i in range(1, 5))
+WORKLOADS = {
+    "new": [
+        f"Write a complete production-ready Go package: {topic}. Include unit tests. Output only Go code."
+        for topic in (
+            "LRU cache with TTL",
+            "HTTP token bucket rate limiter middleware",
+            "CSV invoice importer with validation",
+            "worker pool with retries and backoff",
+        )
+    ],
+    "edit": [
+        f"Here is a Go file:\n```go\n{SOURCE}\n```\n"
+        f"Rewrite the whole file, renaming the field {rename} everywhere. Output only the full Go code."
+        for rename in (
+            "CompanyID to TenantID",
+            "Description to Label",
+            "Currency to CurrencyCode",
+            "DueAt to DeadlineAt",
+        )
+    ],
+}
+
+
+def run(url: str, key: str, prompts: list[str]) -> tuple[float, float]:
+    """Tokens per second over the wall clock (reading the prompt included) and % of drafted tokens accepted."""
+    before = fetch_metrics(url)
+    start = time.perf_counter()
+    with concurrent.futures.ThreadPoolExecutor(len(prompts)) as pool:
+        answers = list(pool.map(lambda p: call_stream(url, key, [{"role": "user", "content": p}], 1500), prompts))
+    wall = time.perf_counter() - start
+    after = fetch_metrics(url)
+    drafted = after[DRAFTED] - before[DRAFTED]
+    return sum(a["completion_tokens"] for a in answers) / wall, 100 * (after[ACCEPTED] - before[ACCEPTED]) / drafted
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--base-url", default="http://127.0.0.1:8000")
+    ap.add_argument("--api-key", default=os.environ.get("PAITON_API_KEY", ""))
+    ap.add_argument("--reps", type=int, default=3)
+    args = ap.parse_args()
+    for name, prompts in WORKLOADS.items():
+        for n in (1, 2, 4):
+            runs = [run(args.base_url, args.api_key, prompts[:n]) for _ in range(args.reps)]
+            speeds = [r[0] for r in runs]
+            print(
+                f"{name:5} {n} at once: {statistics.median(speeds):7.1f} tok/s, "
+                f"{statistics.median(r[1] for r in runs):5.1f} % drafts accepted, runs {[round(s) for s in speeds]}",
+                flush=True,
+            )
+
+
+if __name__ == "__main__":
+    main()

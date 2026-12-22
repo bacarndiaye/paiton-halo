@@ -1,0 +1,408 @@
+{
+ "fr": {
+  "frames": 4823,
+  "scenes": [
+   {
+    "id": "hook",
+    "frames": 533,
+    "lines": [
+     {
+      "text": "888 tokens par seconde, avec une seule carte graphique.",
+      "audio": "audio/speed_fr_hook_0_323070dd.mp3",
+      "from": 14,
+      "frames": 100
+     },
+     {
+      "text": "C'est une Radeon AI PRO R9700 de 32 Go, branchée à un mini-PC. La courbe vient de son vrai journal, le 22 décembre.",
+      "audio": "audio/speed_fr_hook_1_43266a02.mp3",
+      "from": 123,
+      "frames": 288
+     },
+     {
+      "text": "Voyons d'où vient ce chiffre, et ce que la carte fait le reste du temps.",
+      "audio": "audio/speed_fr_hook_2_155b7d2c.mp3",
+      "from": 420,
+      "frames": 91
+     }
+    ]
+   },
+   {
+    "id": "dash",
+    "frames": 419,
+    "lines": [
+     {
+      "text": "Le même serveur, la veille, avec deux requêtes en même temps.",
+      "audio": "audio/speed_fr_dash_0_1069f3b0.mp3",
+      "from": 14,
+      "frames": 94
+     },
+     {
+      "text": "488 tokens par seconde à cet instant, 584 au plus haut du graphe.",
+      "audio": "audio/speed_fr_dash_1_5a4bd836.mp3",
+      "from": 117,
+      "frames": 139
+     },
+     {
+      "text": "La carte est à 100 %, et consomme 278 watts sur les 300 autorisés.",
+      "audio": "audio/speed_fr_dash_2_463827d7.mp3",
+      "from": 265,
+      "frames": 132
+     }
+    ]
+   },
+   {
+    "id": "rounds",
+    "frames": 810,
+    "lines": [
+     {
+      "text": "Le secret, c'est d'écrire plusieurs tokens à chaque passage sur la carte.",
+      "audio": "audio/speed_fr_rounds_0_0349b8f1.mp3",
+      "from": 14,
+      "frames": 105
+     },
+     {
+      "text": "Un petit modèle, le brouillon, propose 7 tokens d'avance.",
+      "audio": "audio/speed_fr_rounds_1_515ca894.mp3",
+      "from": 128,
+      "frames": 102
+     },
+     {
+      "text": "Le grand modèle, Qwen4 35B, les vérifie tous en un seul passage. Il garde les bons, jette la suite, et ajoute un token à lui.",
+      "audio": "audio/speed_fr_rounds_2_81e7a101.mp3",
+      "from": 239,
+      "frames": 283
+     },
+     {
+      "text": "Pendant la pointe, la carte faisait 116 vérifications par seconde, et gardait 7,64 tokens à chaque fois. Cela donne 888.",
+      "audio": "audio/speed_fr_rounds_3_05c81d61.mp3",
+      "from": 531,
+      "frames": 257
+     }
+    ]
+   },
+   {
+    "id": "bench",
+    "frames": 901,
+    "lines": [
+     {
+      "text": "La vitesse dépend donc du texte à écrire. Nous avons mesuré deux tâches.",
+      "audio": "audio/speed_fr_bench_0_feca6430.mp3",
+      "from": 14,
+      "frames": 128
+     },
+     {
+      "text": "Écrire du nouveau code : environ une proposition sur deux est bonne. 347 tokens par seconde avec une requête, 544 avec deux, 831 avec quatre.",
+      "audio": "audio/speed_fr_bench_1_b5717f7f.mp3",
+      "from": 151,
+      "frames": 300
+     },
+     {
+      "text": "Réécrire un fichier en renommant un champ : 96 % des propositions sont bonnes. 559, 904, puis 1 296 tokens par seconde.",
+      "audio": "audio/speed_fr_bench_2_ec36da1d.mp3",
+      "from": 460,
+      "frames": 292
+     },
+     {
+      "text": "On passe donc les 500 dès deux requêtes de nouveau code, ou avec une seule réécriture.",
+      "audio": "audio/speed_fr_bench_3_4992121d.mp3",
+      "from": 761,
+      "frames": 118
+     }
+    ]
+   },
+   {
+    "id": "halo",
+    "frames": 848,
+    "lines": [
+     {
+      "text": "Le moteur et le brouillon viennent de Paiton, le projet d'Eliovp. paiton-halo l'adapte à notre machine.",
+      "audio": "audio/speed_fr_halo_0_7526d24b.mp3",
+      "from": 14,
+      "frames": 175
+     },
+     {
+      "text": "Un : l'image d'origine refusait un PC qui a aussi une puce graphique intégrée. Ce blocage est levé.",
+      "audio": "audio/speed_fr_halo_1_d2f3d215.mp3",
+      "from": 198,
+      "frames": 171
+     },
+     {
+      "text": "Deux : l'arbre de brouillons, qui explore plusieurs suites à la fois, est activé sur nos poids 3 bits.",
+      "audio": "audio/speed_fr_halo_2_f2cf92f3.mp3",
+      "from": 378,
+      "frames": 159
+     },
+     {
+      "text": "Trois : la réserve en mémoire vive passe de 48 à 12 Go. On descend à 980 pages, sous la limite de 1 024 où la carte garde ses noyaux rapides.",
+      "audio": "audio/speed_fr_halo_3_dcd18e49.mp3",
+      "from": 546,
+      "frames": 280
+     }
+    ]
+   },
+   {
+    "id": "read",
+    "frames": 655,
+    "lines": [
+     {
+      "text": "Mais un agent de code lit bien plus qu'il n'écrit. En moins de quatre jours : 7 milliards de tokens lus, pour 18 millions écrits.",
+      "audio": "audio/speed_fr_read_0_904e8e14.mp3",
+      "from": 14,
+      "frames": 203
+     },
+     {
+      "text": "85 % de cette lecture était déjà en cache.",
+      "audio": "audio/speed_fr_read_1_d5e666c5.mp3",
+      "from": 226,
+      "frames": 78
+     },
+     {
+      "text": "À froid, la carte lit près de 10 000 tokens par seconde : 138 000 tokens en 14 secondes.",
+      "audio": "audio/speed_fr_read_2_a1fd08f8.mp3",
+      "from": 313,
+      "frames": 153
+     },
+     {
+      "text": "La même session revient en 1,1 seconde depuis la carte, et en 1,7 seconde depuis la mémoire vive.",
+      "audio": "audio/speed_fr_read_3_c3073f51.mp3",
+      "from": 475,
+      "frames": 158
+     }
+    ]
+   },
+   {
+    "id": "real",
+    "frames": 408,
+    "lines": [
+     {
+      "text": "Au quotidien, les pointes restent rares. En presque quatre jours, la carte a dépassé 500 tokens par seconde pendant 17 minutes au total.",
+      "audio": "audio/speed_fr_real_0_45bfe4a8.mp3",
+      "from": 14,
+      "frames": 238
+     },
+     {
+      "text": "Le reste du temps, elle lit, elle attend, ou elle écrit du texte moins prévisible.",
+      "audio": "audio/speed_fr_real_1_5ef17a6f.mp3",
+      "from": 261,
+      "frames": 125
+     }
+    ]
+   },
+   {
+    "id": "outro",
+    "frames": 249,
+    "lines": [
+     {
+      "text": "Le code, les réglages et le banc d'essai sont sur GitHub, dans paiton-halo. Lancez le banc chez vous, et donnez-nous votre chiffre.",
+      "audio": "audio/speed_fr_outro_0_cb3d480b.mp3",
+      "from": 14,
+      "frames": 213
+     }
+    ]
+   }
+  ]
+ },
+ "en": {
+  "frames": 5198,
+  "scenes": [
+   {
+    "id": "hook",
+    "frames": 548,
+    "lines": [
+     {
+      "text": "888 tokens per second, on a single graphics card.",
+      "audio": "audio/speed_en_hook_0_a71015d7.mp3",
+      "from": 14,
+      "frames": 115
+     },
+     {
+      "text": "It's a 32 GB Radeon AI PRO R9700, plugged into a mini PC. The curve comes from its real log, on December 22nd.",
+      "audio": "audio/speed_en_hook_1_8cccaaed.mp3",
+      "from": 138,
+      "frames": 278
+     },
+     {
+      "text": "Let's see where that number comes from, and what the card does the rest of the time.",
+      "audio": "audio/speed_en_hook_2_cc9cfa78.mp3",
+      "from": 425,
+      "frames": 101
+     }
+    ]
+   },
+   {
+    "id": "dash",
+    "frames": 455,
+    "lines": [
+     {
+      "text": "The same server, the day before, with two requests at once.",
+      "audio": "audio/speed_en_dash_0_5b4d6e28.mp3",
+      "from": 14,
+      "frames": 103
+     },
+     {
+      "text": "488 tokens per second at that moment, 584 at the top of the graph.",
+      "audio": "audio/speed_en_dash_1_958d1a8a.mp3",
+      "from": 126,
+      "frames": 155
+     },
+     {
+      "text": "The card is at 100%, drawing 278 of its 300 watts.",
+      "audio": "audio/speed_en_dash_2_d3e64c95.mp3",
+      "from": 290,
+      "frames": 143
+     }
+    ]
+   },
+   {
+    "id": "rounds",
+    "frames": 765,
+    "lines": [
+     {
+      "text": "The trick is to write several tokens on every pass through the card.",
+      "audio": "audio/speed_en_rounds_0_e5a07a8b.mp3",
+      "from": 14,
+      "frames": 98
+     },
+     {
+      "text": "A small model, the draft, guesses 7 tokens ahead.",
+      "audio": "audio/speed_en_rounds_1_1870dafa.mp3",
+      "from": 121,
+      "frames": 106
+     },
+     {
+      "text": "The big model, Qwen4 35B, checks them all in one pass. It keeps the good ones, drops the rest, and adds one of its own.",
+      "audio": "audio/speed_en_rounds_2_5aa56423.mp3",
+      "from": 236,
+      "frames": 250
+     },
+     {
+      "text": "During the peak, the card ran 116 checks per second and kept 7.64 tokens each time. That makes 888.",
+      "audio": "audio/speed_en_rounds_3_7e289230.mp3",
+      "from": 495,
+      "frames": 248
+     }
+    ]
+   },
+   {
+    "id": "bench",
+    "frames": 949,
+    "lines": [
+     {
+      "text": "So the speed depends on the text being written. We measured two tasks.",
+      "audio": "audio/speed_en_bench_0_c5740625.mp3",
+      "from": 14,
+      "frames": 108
+     },
+     {
+      "text": "Writing new code: about half of the guesses are right. 347 tokens per second with one request, 544 with two, 831 with four.",
+      "audio": "audio/speed_en_bench_1_a3f87875.mp3",
+      "from": 131,
+      "frames": 318
+     },
+     {
+      "text": "Rewriting a file to rename a field: 96% of the guesses are right. 559, 904, then 1,296 tokens per second.",
+      "audio": "audio/speed_en_bench_2_f22be9d7.mp3",
+      "from": 458,
+      "frames": 319
+     },
+     {
+      "text": "So we pass 500 with two requests of new code, or with a single rewrite.",
+      "audio": "audio/speed_en_bench_3_ebb51e38.mp3",
+      "from": 786,
+      "frames": 141
+     }
+    ]
+   },
+   {
+    "id": "halo",
+    "frames": 1008,
+    "lines": [
+     {
+      "text": "The engine and the draft model come from Paiton, by Eliovp. paiton-halo adapts it for our machine.",
+      "audio": "audio/speed_en_halo_0_bb5cbfdb.mp3",
+      "from": 14,
+      "frames": 181
+     },
+     {
+      "text": "One: the original image refused a PC that also has an integrated graphics chip. We lifted that block.",
+      "audio": "audio/speed_en_halo_1_fa620067.mp3",
+      "from": 204,
+      "frames": 190
+     },
+     {
+      "text": "Two: the draft tree, which explores several continuations at once, is turned on for our 3-bit weights.",
+      "audio": "audio/speed_en_halo_2_626a79c7.mp3",
+      "from": 403,
+      "frames": 207
+     },
+     {
+      "text": "Three: the reserve in system RAM goes from 48 to 12 GB. That brings us down to 980 pages, under the 1,024 limit where the card keeps its fast kernels.",
+      "audio": "audio/speed_en_halo_3_90736732.mp3",
+      "from": 619,
+      "frames": 367
+     }
+    ]
+   },
+   {
+    "id": "read",
+    "frames": 820,
+    "lines": [
+     {
+      "text": "But a coding agent reads far more than it writes. In under four days: 7 billion tokens read, for 18 million written.",
+      "audio": "audio/speed_en_read_0_beb0dade.mp3",
+      "from": 14,
+      "frames": 255
+     },
+     {
+      "text": "85% of that reading was already in the cache.",
+      "audio": "audio/speed_en_read_1_8949ba2d.mp3",
+      "from": 278,
+      "frames": 92
+     },
+     {
+      "text": "From cold, the card reads almost 10,000 tokens per second: 138,000 tokens in 14 seconds.",
+      "audio": "audio/speed_en_read_2_6553399e.mp3",
+      "from": 379,
+      "frames": 229
+     },
+     {
+      "text": "The same session comes back in 1.1 seconds from the card, and in 1.7 seconds from system RAM.",
+      "audio": "audio/speed_en_read_3_40dc52a7.mp3",
+      "from": 617,
+      "frames": 181
+     }
+    ]
+   },
+   {
+    "id": "real",
+    "frames": 415,
+    "lines": [
+     {
+      "text": "Day to day, the peaks are rare. In almost four days, the card went over 500 tokens per second for 17 minutes in total.",
+      "audio": "audio/speed_en_real_0_c87bb076.mp3",
+      "from": 14,
+      "frames": 237
+     },
+     {
+      "text": "The rest of the time it reads, it waits, or it writes less predictable text.",
+      "audio": "audio/speed_en_real_1_6b2eb595.mp3",
+      "from": 260,
+      "frames": 133
+     }
+    ]
+   },
+   {
+    "id": "outro",
+    "frames": 238,
+    "lines": [
+     {
+      "text": "The code, the settings and the benchmark are on GitHub, in paiton-halo. Run it on your machine, and tell us your number.",
+      "audio": "audio/speed_en_outro_0_ef3584d7.mp3",
+      "from": 14,
+      "frames": 202
+     }
+    ]
+   }
+  ]
+ }
+}

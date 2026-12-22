@@ -9,6 +9,8 @@
 | [![Watch paiton-halo walkthrough in English](docs/poster-en.jpg)](https://www.youtube.com/watch?v=ngh4bO3mEFI) | [![Voir la présentation paiton-halo en français](docs/poster-fr.jpg)](https://www.youtube.com/watch?v=byq1GkrYECQ) |
 | [Watch on YouTube](https://www.youtube.com/watch?v=ngh4bO3mEFI) · [Download MP4](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4) | [Voir sur YouTube](https://www.youtube.com/watch?v=byq1GkrYECQ) · [Télécharger MP4](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4) |
 
+**Where 888 tok/s on one card comes from:** [English (2 min 53 s)](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.1.0/paiton-halo-speed-en.mp4) · [Français (2 min 41 s)](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.1.0/paiton-halo-speed-fr.mp4)
+
 `paiton-halo` is a small, production-hardened overlay on top of [Eliovp-BV/paiton-vllm-plugin](https://github.com/Eliovp-BV/paiton-vllm-plugin) (`r2.4`) built specifically for dual-GPU **AMD Strix Halo + Radeon AI PRO R9700** Linux workstations (tested on a Minisforum MS-S1 MAX with Ryzen AI MAX+ 395, 128 GB unified LPDDR5X, Radeon 8060S iGPU, and an external Radeon AI PRO R9700 32 GB over OCuLink/PCIe Gen3 x4).
 
 Stock Paiton assumes a single R9700 with no iGPU visible and blocks combining `--extend-cache` with `--vision`. On a Strix Halo host that also runs a second Vulkan inference worker on the 8060S iGPU, naive tuning runs straight into three failure modes: a 1,024-page kernel slowdown threshold in the KV pager, PCIe Gen3 x4 block thrashing under 10+ coding agents, and host RAM exhaustion that pushes the iGPU worker into swap.
@@ -46,6 +48,23 @@ Stock Paiton assumes a single R9700 with no iGPU visible and blocks combining `-
 | Vulkan iGPU worker `VmSwap` | 7.5 GiB | **0 kB** (`MemorySwapMax=0`) |
 | Preemptions | 6,574 over 4,741 reqs (1.39/req) | **0** |
 | Average E2E latency under multi-agent load | 143.2 s | **19.9 s** |
+
+### Generation speed (`bench/bench_speed.py`, 22 December 2026)
+
+Total tok/s over the wall clock, median of 3 runs, idle server, short prompts, up to 1,500 tokens per answer, `3bit-lowrefusal`, thinking off, temperature 0:
+
+| Requests at once | New Go code | Rewriting a file (one field renamed) |
+| ---: | ---: | ---: |
+| 1 | 347 | **559** |
+| 2 | **544** | **904** |
+| 4 | **831** | **1,296** |
+| Drafted tokens accepted | 46 to 51 % | 96 to 97 % |
+
+Speed follows how predictable the text is: each check by the main model keeps the accepted draft tokens plus one of its own. The best 10 seconds in the production log so far: 116 checks/s x 7.64 tokens = 888 tok/s, with two requests. Such peaks are rare under real agents: 101 ten-second windows above 500 tok/s between 18 and 22 December.
+
+```bash
+python3 bench/bench_speed.py --base-url http://127.0.0.1:8000 --api-key "$PAITON_API_KEY"
+```
 
 ### Correctness and host-RAM resume verification (`bench/verify_correctness.py`)
 
