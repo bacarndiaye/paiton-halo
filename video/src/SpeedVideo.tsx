@@ -58,6 +58,8 @@ const T = {
     realOn: "sur presque 4 jours de service, du 18 au 22 décembre",
     cta: "Quel est votre chiffre ?",
     thumb: "1 seule carte AMD",
+    asks: ["Un like", "Votre vitesse en commentaire", "Abonnez-vous"],
+    next: "À voir aussi : la configuration complète",
   },
   en: {
     unit: "tok/s",
@@ -105,6 +107,8 @@ const T = {
     realOn: "in almost 4 days of service, December 18 to 22",
     cta: "What's your number?",
     thumb: "1 AMD card",
+    asks: ["Leave a like", "Comment your speed", "Subscribe"],
+    next: "Watch next: the full setup",
   },
 };
 
@@ -540,6 +544,41 @@ const Outro: React.FC<SceneProps> = ({ lang, at }) => (
   </>
 );
 
+// 48 x 48 outlines: thumb up, speech bubble, bell.
+const ICONS = [
+  "M8 21h8v20H8z M16 21l9-15c4 0 6 3 5 7l-2 6h11c3 0 4 2 4 5l-3 13c-1 3-2 4-5 4H16",
+  "M6 8h36v26H22l-10 8v-8H6z",
+  "M24 6c-8 0-12 6-12 13v9l-5 7h34l-5-7v-9c0-7-4-13-12-13z M19 39a5 5 0 0 0 10 0",
+];
+
+/** The poster and the logo sit where the clickable video and subscribe elements of YouTube's end screen go. */
+const End: React.FC<SceneProps> = ({ lang, at }) => {
+  const rise = useRise();
+  const t = T[lang];
+  return (
+    <>
+      {t.asks.map((ask, i) => (
+        <In key={ask} at={at[i]} style={{ ...box(100, 150 + i * 220, 860), display: "flex", alignItems: "center", gap: 44 }}>
+          <svg width={120} height={120} viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
+            <path d={ICONS[i]} fill="none" stroke={C.hot} strokeWidth={3.4} strokeLinejoin="round" strokeLinecap="round" />
+          </svg>
+          <span style={{ ...figure(66), lineHeight: 1.08 }}>{ask}</span>
+        </In>
+      ))}
+      <div style={{ ...box(1080, 120, 740), opacity: rise(at[0] + 20) }}>
+        <div style={{ height: 416, overflow: "hidden", borderRadius: 10 }}>
+          <Img src={staticFile(`poster-${lang}.jpg`)} style={{ width: 1130 }} />
+        </div>
+        <div style={{ ...label, fontSize: 32, marginTop: 18 }}>{t.next}</div>
+      </div>
+      <In at={at[2]} style={{ ...box(1080, 660, 740), display: "flex", alignItems: "center", gap: 36 }}>
+        <Img src={staticFile("gaindetech.png")} style={{ width: 220, height: 220, borderRadius: "50%" }} />
+        <span style={figure(66)}>Gaindetech</span>
+      </In>
+    </>
+  );
+};
+
 const SCENES: Record<string, React.FC<SceneProps>> = {
   hook: Hook,
   dash: Dash,
@@ -549,6 +588,7 @@ const SCENES: Record<string, React.FC<SceneProps>> = {
   read: Read,
   real: Real,
   outro: Outro,
+  end: End,
 };
 
 /** Splits a line in captions of similar length, each shown for its share of the characters. */

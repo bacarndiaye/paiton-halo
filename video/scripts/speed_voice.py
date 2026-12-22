@@ -58,7 +58,7 @@ async def main() -> None:
             for (name, frames), line in zip(voiced, scene["lines"]):
                 lines.append({"text": line[lang], "audio": f"audio/{name}.mp3", "from": at, "frames": frames})
                 at += frames + GAP
-            scenes.append({"id": scene["id"], "frames": at - GAP + TAIL, "lines": lines})
+            scenes.append({"id": scene["id"], "frames": at - GAP + TAIL + scene.get("hold", 0) * FPS, "lines": lines})
         timeline[lang] = {"frames": sum(s["frames"] for s in scenes), "scenes": scenes}
         print(lang, round(timeline[lang]["frames"] / FPS, 1), "s")
     (ROOT / "src/data/speed-timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=1) + "\n")

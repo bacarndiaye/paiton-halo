@@ -9,7 +9,7 @@
 | [![Watch paiton-halo walkthrough in English](docs/poster-en.jpg)](https://www.youtube.com/watch?v=ngh4bO3mEFI) | [![Voir la présentation paiton-halo en français](docs/poster-fr.jpg)](https://www.youtube.com/watch?v=byq1GkrYECQ) |
 | [Watch on YouTube](https://www.youtube.com/watch?v=ngh4bO3mEFI) · [Download MP4](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-en.mp4) | [Voir sur YouTube](https://www.youtube.com/watch?v=byq1GkrYECQ) · [Télécharger MP4](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.0.0/paiton-halo-explainer-fr.mp4) |
 
-**Where 888 tok/s on one card comes from:** [English (2 min 53 s)](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.1.0/paiton-halo-speed-en.mp4) · [Français (2 min 41 s)](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.1.0/paiton-halo-speed-fr.mp4)
+**Where 888 tok/s on one card comes from:** [English (3 min 10 s)](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.1.0/paiton-halo-speed-en.mp4) · [Français (2 min 59 s)](https://github.com/bacarndiaye/paiton-halo/releases/download/v1.1.0/paiton-halo-speed-fr.mp4)
 
 `paiton-halo` is a small, production-hardened overlay on top of [Eliovp-BV/paiton-vllm-plugin](https://github.com/Eliovp-BV/paiton-vllm-plugin) (`r2.4`) built specifically for dual-GPU **AMD Strix Halo + Radeon AI PRO R9700** Linux workstations (tested on a Minisforum MS-S1 MAX with Ryzen AI MAX+ 395, 128 GB unified LPDDR5X, Radeon 8060S iGPU, and an external Radeon AI PRO R9700 32 GB over OCuLink/PCIe Gen3 x4).
 

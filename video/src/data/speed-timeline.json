@@ -1,6 +1,6 @@
 {
  "fr": {
-  "frames": 4823,
+  "frames": 5378,
   "scenes": [
    {
     "id": "hook",
@@ -199,11 +199,35 @@
       "frames": 213
      }
     ]
+   },
+   {
+    "id": "end",
+    "frames": 555,
+    "lines": [
+     {
+      "text": "Si cette vidéo vous a aidé, laissez un like.",
+      "audio": "audio/speed_fr_end_0_b821a4ad.mp3",
+      "from": 14,
+      "frames": 72
+     },
+     {
+      "text": "Écrivez votre vitesse, ou votre question, en commentaire.",
+      "audio": "audio/speed_fr_end_1_8eda996b.mp3",
+      "from": 95,
+      "frames": 90
+     },
+     {
+      "text": "Et abonnez-vous à Gaindetech pour la suite. Merci, et à bientôt !",
+      "audio": "audio/speed_fr_end_2_7974ca81.mp3",
+      "from": 194,
+      "frames": 129
+     }
+    ]
    }
   ]
  },
  "en": {
-  "frames": 5198,
+  "frames": 5711,
   "scenes": [
    {
     "id": "hook",
@@ -400,6 +424,30 @@
       "audio": "audio/speed_en_outro_0_ef3584d7.mp3",
       "from": 14,
       "frames": 202
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "frames": 513,
+    "lines": [
+     {
+      "text": "If this video helped you, leave a like.",
+      "audio": "audio/speed_en_end_0_dfb83984.mp3",
+      "from": 14,
+      "frames": 44
+     },
+     {
+      "text": "Write your speed, or your question, in the comments.",
+      "audio": "audio/speed_en_end_1_92716f40.mp3",
+      "from": 67,
+      "frames": 91
+     },
+     {
+      "text": "And subscribe to Gaindetech for the next one. Thanks, and see you soon!",
+      "audio": "audio/speed_en_end_2_60bb8eb8.mp3",
+      "from": 167,
+      "frames": 114
      }
     ]
    }
