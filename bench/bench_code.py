@@ -39,6 +39,20 @@ def fetch_metrics(base_url: str) -> dict[str, float]:
     return out
 
 
+def detect_model(base_url: str, api_key: str) -> str:
+    url = base_url.rstrip("/") + "/v1/models"
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.load(resp).get("data") or []
+            if data and data[0].get("id"):
+                return data[0]["id"]
+    except Exception:
+        pass
+    return "qwen4"
+
+
 def call_stream(
     base_url: str,
     api_key: str,
@@ -47,21 +61,27 @@ def call_stream(
     temperature: float = 0.0,
     thinking: bool = False,
     seed: int = 0,
+    model: str | None = None,
+    reasoning_effort: str | None = None,
 ) -> dict:
+    model = model or detect_model(base_url, api_key)
     url = base_url.rstrip("/") + "/v1/chat/completions"
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     body = {
-        "model": "qwen4",
+        "model": model,
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
         "seed": seed,
         "stream": True,
         "stream_options": {"include_usage": True},
-        "chat_template_kwargs": {"enable_thinking": thinking},
     }
+    if model == "glimmer":
+        body["reasoning_effort"] = reasoning_effort or ("high" if thinking else "low")
+    else:
+        body["chat_template_kwargs"] = {"enable_thinking": thinking}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
     t0 = time.perf_counter()
     ttft = None

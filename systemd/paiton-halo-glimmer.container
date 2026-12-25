@@ -1,0 +1,32 @@
+# paiton-halo (Muse-Glimmer-1.5-30B r1.1): Meta 30B dense on AMD Radeon AI PRO R9700 + Strix Halo.
+# Replace GPU-<YOUR-R9700-ROCM-UUID> with the output of: podman run ... amd-smi list.
+# Put PAITON_API_KEY=<secret> (or VLLM_API_KEY=<secret>) inside ~/.config/paiton-halo/api.env (chmod 600).
+# Weights:
+#   --weights 4bit : KL 0.032 (better than Meta INT4), 83.4% LiveCodeBench (= 16-bit), ~184-218 tok/s, 595K KV w/ vision
+#   --weights 3bit : KL 0.055, ~210-261 tok/s, 932K KV w/ vision
+[Unit]
+Description=paiton-halo: Muse-Glimmer-1.5-30B on R9700 (Strix Halo dual-GPU)
+After=network-online.target
+
+[Container]
+Image=localhost/paiton-halo:glimmer-r1.1
+ContainerName=paiton
+AddDevice=/dev/kfd
+AddDevice=/dev/dri
+SecurityLabelDisable=true
+Environment=ROCR_VISIBLE_DEVICES=GPU-<YOUR-R9700-ROCM-UUID>
+EnvironmentFile=%h/.config/paiton-halo/api.env
+PodmanArgs=--ipc=host --ulimit core=0
+PublishPort=127.0.0.1:8000:8000
+Volume=/data/models/paiton/muse-glimmer-1.5-30b:/models/cache
+Exec=--weights 4bit --vision --metrics --max-num-seqs 4
+
+[Service]
+# Wait for external OCuLink / eGPU dock to enumerate (up to 3 min).
+ExecStartPre=/bin/sh -c 'for i in $(seq 90); do lspci -d 1002:7551 | grep -q . && exit 0; sleep 2; done; exit 1'
+TimeoutStartSec=3600
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target

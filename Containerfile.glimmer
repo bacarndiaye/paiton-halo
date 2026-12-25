@@ -1,0 +1,8 @@
+FROM ghcr.io/eliovp/paiton-vllm-plugin:muse-glimmer-1.5-30b-rocm10-vllm033-20261225-r1.1
+
+LABEL org.opencontainers.image.title="paiton-halo: Muse-Glimmer-1.5-30B for AMD Strix Halo + Radeon AI PRO R9700" \
+      org.opencontainers.image.description="Production-hardened Paiton Muse-Glimmer-1.5-30B overlay for Strix Halo (128 GB unified RAM) + R9700 dual-GPU workstations" \
+      org.opencontainers.image.source="https://github.com/bacarndiaye/paiton-halo" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY release/glimmer/container_entrypoint.py /opt/paiton/release/container_entrypoint.py

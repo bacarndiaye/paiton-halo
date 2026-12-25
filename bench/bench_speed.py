@@ -7,7 +7,7 @@ import os
 import statistics
 import time
 
-from bench_code import SAMPLE_GO, call_stream, fetch_metrics
+from bench_code import SAMPLE_GO, call_stream, detect_model, fetch_metrics
 
 DRAFTED = "vllm:spec_decode_num_draft_tokens_total"
 ACCEPTED = "vllm:spec_decode_num_accepted_tokens_total"
@@ -36,27 +36,44 @@ WORKLOADS = {
 }
 
 
-def run(url: str, key: str, prompts: list[str]) -> tuple[float, float]:
+def run(url: str, key: str, prompts: list[str], model: str, reasoning_effort: str | None = None) -> tuple[float, float]:
     """Tokens per second over the wall clock (reading the prompt included) and % of drafted tokens accepted."""
     before = fetch_metrics(url)
     start = time.perf_counter()
     with concurrent.futures.ThreadPoolExecutor(len(prompts)) as pool:
-        answers = list(pool.map(lambda p: call_stream(url, key, [{"role": "user", "content": p}], 1500), prompts))
+        answers = list(
+            pool.map(
+                lambda p: call_stream(
+                    url,
+                    key,
+                    [{"role": "user", "content": p}],
+                    1500,
+                    model=model,
+                    reasoning_effort=reasoning_effort,
+                ),
+                prompts,
+            )
+        )
     wall = time.perf_counter() - start
     after = fetch_metrics(url)
-    drafted = after[DRAFTED] - before[DRAFTED]
-    return sum(a["completion_tokens"] for a in answers) / wall, 100 * (after[ACCEPTED] - before[ACCEPTED]) / drafted
+    drafted = after.get(DRAFTED, 0) - before.get(DRAFTED, 0)
+    acc_pct = 100 * (after.get(ACCEPTED, 0) - before.get(ACCEPTED, 0)) / drafted if drafted > 0 else 0.0
+    return sum(a["completion_tokens"] for a in answers) / wall, acc_pct
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--base-url", default="http://127.0.0.1:8000")
-    ap.add_argument("--api-key", default=os.environ.get("PAITON_API_KEY", ""))
+    ap.add_argument("--api-key", default=os.environ.get("PAITON_API_KEY") or os.environ.get("VLLM_API_KEY", ""))
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--reasoning-effort", default="low")
     ap.add_argument("--reps", type=int, default=3)
     args = ap.parse_args()
+    model = args.model or detect_model(args.base_url, args.api_key)
+    print(f"Benchmarking model={model} on {args.base_url}", flush=True)
     for name, prompts in WORKLOADS.items():
         for n in (1, 2, 4):
-            runs = [run(args.base_url, args.api_key, prompts[:n]) for _ in range(args.reps)]
+            runs = [run(args.base_url, args.api_key, prompts[:n], model, args.reasoning_effort) for _ in range(args.reps)]
             speeds = [r[0] for r in runs]
             print(
                 f"{name:5} {n} at once: {statistics.median(speeds):7.1f} tok/s, "

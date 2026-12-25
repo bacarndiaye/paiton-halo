@@ -107,6 +107,24 @@ Tested on `3bit-lowrefusal` + Draft Tree + `--exact-prefill` + `--extend-cache r
    python3 bench/verify_correctness.py --api-key "$PAITON_API_KEY" --src /path/to/any/go/repo
    ```
 
+## Muse-Glimmer-1.5-30B overlay (`glimmer-r1.1`)
+
+`paiton-halo` also includes a Strix Halo + R9700 overlay for Meta's dense 30B multimodal model **Muse-Glimmer-1.5-30B** (`ghcr.io/eliovp/paiton-vllm-plugin:muse-glimmer-1.5-30b-rocm10-vllm033-20261225-r1.1`, 4-bit or 3-bit + DFlash-2 drafter):
+
+- **Files:** `Containerfile.glimmer`, `release/glimmer/container_entrypoint.py`, `systemd/paiton-halo-glimmer.container`, `scripts/deploy-glimmer.sh`.
+- **Dual-GPU ROCr compatibility:** `check_gpu()` ignores the Strix Halo 8060S iGPU (`0x1002:0x1586`) and returns only the R9700 (`0x1002:0x7551`) to `card_fit()`, keeping `ROCR_VISIBLE_DEVICES` UUID pinning immune to `/dev/dri/renderD*` renumbering across reboots.
+- **`PAITON_API_KEY` + `VLLM_API_KEY`:** accepts either env var from the `0600` env file, plus optional `--gpu-memory-utilization` override.
+- **No host RAM KV pool needed:** Muse Glimmer's hybrid sliding-window architecture (39 local 2K layers + 13 full-context layers) keeps the full KV cache on the R9700 (~4 GiB host RAM vs 40+ GiB with Qwen4 extend-cache).
+- **Bounded concurrency (`--max-num-seqs 4`):** keeps the DFlash-2 drafter at full 15 drafts/step, captures only 4 CUDA graph sizes (`[16, 32, 48, 64]`), cuts warm-up to 8 s, and raises 4-bit + `--vision` on-card KV cache from 595,295 to **675,596 tokens** (`2.58x` 262K contexts) with zero preemptions.
+
+Measured on MS-S1 MAX (R9700 32 GB, `--weights 4bit --vision --metrics --max-num-seqs 4`, `reasoning_effort=low`, `bench/bench_speed.py`):
+
+| Requests at once | New Go code | Rewriting a file |
+| ---: | ---: | ---: |
+| 1 | **189.0 tok/s** (33.0% drafts) | **402.7 tok/s** (89.5% drafts) |
+| 2 | **371.5 tok/s** (35.6% drafts) | **788.4 tok/s** (87.0% drafts) |
+| 4 | **575.7 tok/s** (33.8% drafts) | **1,152.8 tok/s** (82.5% drafts) |
+
 ## Hardware constraints worth knowing
 
 - On external OCuLink docks wired through a chipset PCIe Gen3 x4 port (~3.1 GB/s), keep `--max-num-seqs 4` and `--host-cache-gib 12` (or `10` if your boot log ever prints `above 1024`). Moving the R9700 to a direct CPU Gen4 x4 slot doubles host-pool resume speed, though it is a physical change.
