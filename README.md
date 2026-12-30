@@ -107,23 +107,31 @@ Tested on `3bit-lowrefusal` + Draft Tree + `--exact-prefill` + `--extend-cache r
    python3 bench/verify_correctness.py --api-key "$PAITON_API_KEY" --src /path/to/any/go/repo
    ```
 
-## Muse-Glimmer-1.5-30B overlay (`glimmer-r1.1`)
+## Muse-Glimmer-1.5-30B overlay (`glimmer-r2` + `fast-vision`)
 
-`paiton-halo` also includes a Strix Halo + R9700 overlay for Meta's dense 30B multimodal model **Muse-Glimmer-1.5-30B** (`ghcr.io/eliovp/paiton-vllm-plugin:muse-glimmer-1.5-30b-rocm10-vllm033-20261225-r1.1`, 4-bit or 3-bit + DFlash-2 drafter):
+`paiton-halo` includes a Strix Halo + R9700 overlay for Meta's dense 30B multimodal model **Muse-Glimmer-1.5-30B** (`ghcr.io/eliovp/paiton-vllm-plugin:muse-glimmer-1.5-30b-rocm10-vllm033-20261228-r2`, 4-bit `4bit-r2` or 3-bit `3bit-r2` + DFlash-2 drafter):
 
-- **Files:** `Containerfile.glimmer`, `release/glimmer/container_entrypoint.py`, `systemd/paiton-halo-glimmer.container`, `scripts/deploy-glimmer.sh`.
+- **Files:** `Containerfile.glimmer`, `release/glimmer/container_entrypoint.py`, `release/glimmer/model.py`, `systemd/paiton-halo-glimmer.container`, `scripts/deploy-glimmer.sh`, `bench/verify_glimmer_vision.py`.
 - **Dual-GPU ROCr compatibility:** `check_gpu()` ignores the Strix Halo 8060S iGPU (`0x1002:0x1586`) and returns only the R9700 (`0x1002:0x7551`) to `card_fit()`, keeping `ROCR_VISIBLE_DEVICES` UUID pinning immune to `/dev/dri/renderD*` renumbering across reboots.
-- **`PAITON_API_KEY` + `VLLM_API_KEY`:** accepts either env var from the `0600` env file, plus optional `--gpu-memory-utilization` override.
-- **No host RAM KV pool needed:** Muse Glimmer's hybrid sliding-window architecture (39 local 2K layers + 13 full-context layers) keeps the full KV cache on the R9700 (~4 GiB host RAM vs 40+ GiB with Qwen4 extend-cache).
-- **Bounded concurrency (`--max-num-seqs 4`):** keeps the DFlash-2 drafter at full 15 drafts/step, captures only 4 CUDA graph sizes (`[16, 32, 48, 64]`), cuts warm-up to 8 s, and raises 4-bit + `--vision` on-card KV cache from 595,295 to **675,596 tokens** (`2.58x` 262K contexts) with zero preemptions.
+- **Fast-vision (`--fast-vision`, enabled by default with `--vision`; opt-out via `--no-fast-vision`):** upstream `r2` disables almost all new text/decode speedups whenever `--vision` is passed (dropping Tree v2 -> v1, 31 -> 15 drafts, GEMV/drafter/sampler/tokcache/hashes/admit/tail/MLP2+END_READ, and cutting KV cache to 716K). `paiton-halo` keeps **100% of `r2` text/decode optimizations active alongside `--vision`**:
+  - **Dynamic per-token `down_proj` on image prefill only (`PAITON_GLIMMER_MLP2_MM_DYNAMIC=1` in `release/glimmer/model.py`):** preserves exact per-token FP8 scaling on eager image prefill steps (`pg_mm_active=True`) while running full fused `MLP2=1` + `END_READ=1` on all text prefill and all captured CUDA graph decode steps (`0` `mlp2_wrong` replays).
+  - **Native HIP INT8 vision tower (`--vision-mode int8`, default):** quantizes the vision encoder's linear projections to INT8 via `glimmer_vision_gfx1201.so` and frees the BF16 copies, reclaiming ~1.8 GiB VRAM and raising 4-bit + `--vision` on-card KV cache from 715,959 to **1,040,868 tokens** (`3.97x` 262K contexts, **+45%**).
+  - **Full 31-draft Deep Tree v2 (`PAITON_GLIMMER_TREE=2`, `[[1,1,31],[2,4,15],[5,5,11],[6,8,7]]`):** `drafter.py` already automatically clamps image-bearing batches to 15-token chain while serving text-only coding sessions at full Tree v2 speed.
+- **Long-term multi-session coding (`--weights 4bit --vision --fix-date --metrics --max-num-seqs 8`):** keeps 1.04M KV cache 100% on the R9700 (zero OCuLink PCIe spill, ~4 GiB host RAM), preserves prefix cache across midnight UTC (`--fix-date`), and scales up to 8 concurrent agents.
 
-Measured on MS-S1 MAX (R9700 32 GB, `--weights 4bit --vision --metrics --max-num-seqs 4`, `reasoning_effort=low`, `bench/bench_speed.py`):
+Measured on MS-S1 MAX (1× R9700 32 GB, `--weights 4bit --vision --fix-date --metrics --max-num-seqs 8`, `reasoning_effort=low`, `bench/bench_speed.py` + `bench/verify_glimmer_vision.py`):
 
-| Requests at once | New Go code | Rewriting a file |
-| ---: | ---: | ---: |
-| 1 | **189.0 tok/s** (33.0% drafts) | **402.7 tok/s** (89.5% drafts) |
-| 2 | **371.5 tok/s** (35.6% drafts) | **788.4 tok/s** (87.0% drafts) |
-| 4 | **575.7 tok/s** (33.8% drafts) | **1,152.8 tok/s** (82.5% drafts) |
+| Requests at once | New Go code (`r1.1` 4-bit+vis) | New Go code (`r2` 4-bit+fast-vis) | Rewriting a file (`r1.1`) | Rewriting a file (`r2` 4-bit+fast-vis) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 189.0 tok/s | **218.3 tok/s** (+15.5%) | 402.7 tok/s | **445.8 tok/s** (+10.7%) |
+| 2 | 371.5 tok/s | **404.9 tok/s** (+9.0%) | 788.4 tok/s | **777.5 tok/s** |
+| 4 | 575.7 tok/s | **704.9 tok/s** (+22.4%) | 1,152.8 tok/s | **1,526.7 tok/s** (+32.4%) |
+| 8 | — (capped at 4) | **1,016.4 tok/s** | — (capped at 4) | **1,550.5 tok/s** |
+
+Verification (`bench/verify_glimmer_vision.py`):
+- Single-image OCR: **PASS** (`0.28 s`), Two-image diff: **PASS** (`0.56 s`), Tool calling type preservation (`"00123"` str / bool / int): **PASS** (`0.33 s`).
+- 38K-token coding session prefix cache resume: **PASS** (`38,016/37,988` cached).
+- Mixed concurrency (**4 text coding streams + 2 vision requests simultaneously**): **PASS** — **666.8 tok/s** text throughput alongside **0.92 s / 0.95 s** vision OCR, zero errors, zero HSA hangs (`mlp2_pair`/`mlp2_fixed`/`end_read`/`ahead64`/`w3_64` 100% active on CUDA graph replays).
 
 ## Hardware constraints worth knowing
 
