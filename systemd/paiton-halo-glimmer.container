@@ -1,15 +1,20 @@
-# paiton-halo (Muse-Glimmer-1.5-30B r1.1): Meta 30B dense on AMD Radeon AI PRO R9700 + Strix Halo.
+# paiton-halo (Muse-Glimmer-1.5-30B r2 + fast-vision): Meta 30B dense on AMD Radeon AI PRO R9700 + Strix Halo.
 # Replace GPU-<YOUR-R9700-ROCM-UUID> with the output of: podman run ... amd-smi list.
 # Put PAITON_API_KEY=<secret> (or VLLM_API_KEY=<secret>) inside ~/.config/paiton-halo/api.env (chmod 600).
-# Weights:
-#   --weights 4bit : KL 0.032 (better than Meta INT4), 83.4% LiveCodeBench (= 16-bit), ~184-218 tok/s, 595K KV w/ vision
-#   --weights 3bit : KL 0.055, ~210-261 tok/s, 932K KV w/ vision
+# Weights (r2, 2026-12-28):
+#   --weights 4bit (4bit-r2, 3.59 bpw, 18.5 GB, KL 0.048) : ~245-274 tok/s (1 req), ~621 tok/s (4 req), ~863 tok/s (8 req)
+#   --weights 3bit (3bit-r2, 3.43 bpw, 17.9 GB, KL 0.052) : ~251-269 tok/s (1 req), ~634 tok/s (4 req), ~905 tok/s (8 req)
+# Fast-vision (default ON with --vision; opt-out via --no-fast-vision):
+#   - Keeps all r2 text/decode speedups (Tree v2, 31 drafts, GEMV/drafter/sampler/tokcache/hashes/admit/tail/MLP2+END_READ)
+#   - Uses native HIP INT8 vision tower (--vision-mode int8, reclaims ~1.8 GiB VRAM for ~1M+ KV cache on-card)
+#   - Switches down_proj to dynamic per-token FP8 scaling only on eager image prefill steps (exact visual accuracy)
+#   - --fix-date preserves prefix cache across midnight UTC for multi-day coding sessions (0.14 s resume at 128K)
 [Unit]
-Description=paiton-halo: Muse-Glimmer-1.5-30B on R9700 (Strix Halo dual-GPU)
+Description=paiton-halo: Muse-Glimmer-1.5-30B r2 (4-bit + fast-vision, 8 seqs) on R9700
 After=network-online.target
 
 [Container]
-Image=localhost/paiton-halo:glimmer-r1.1
+Image=localhost/paiton-halo:glimmer-r2
 ContainerName=paiton
 AddDevice=/dev/kfd
 AddDevice=/dev/dri
@@ -19,7 +24,7 @@ EnvironmentFile=%h/.config/paiton-halo/api.env
 PodmanArgs=--ipc=host --ulimit core=0
 PublishPort=127.0.0.1:8000:8000
 Volume=/data/models/paiton/muse-glimmer-1.5-30b:/models/cache
-Exec=--weights 4bit --vision --metrics --max-num-seqs 4
+Exec=--weights 4bit --vision --fix-date --metrics --max-num-seqs 8
 
 [Service]
 # Wait for external OCuLink / eGPU dock to enumerate (up to 3 min).

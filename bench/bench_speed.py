@@ -21,6 +21,10 @@ WORKLOADS = {
             "HTTP token bucket rate limiter middleware",
             "CSV invoice importer with validation",
             "worker pool with retries and backoff",
+            "sliding-window circuit breaker with metrics",
+            "bounded priority queue with context cancellation",
+            "SQL migration runner with advisory locks",
+            "idempotency key HTTP middleware with TTL store",
         )
     ],
     "edit": [
@@ -31,6 +35,10 @@ WORKLOADS = {
             "Description to Label",
             "Currency to CurrencyCode",
             "DueAt to DeadlineAt",
+            "TaxRate to VATRate",
+            "InvoiceNumber to DocumentRef",
+            "Quantity to Units",
+            "UnitPrice to PriceCents",
         )
     ],
 }
@@ -68,11 +76,13 @@ def main() -> None:
     ap.add_argument("--model", default=None)
     ap.add_argument("--reasoning-effort", default="low")
     ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--concurrencies", default="1,2,4,8")
     args = ap.parse_args()
+    concs = [int(x) for x in args.concurrencies.split(",") if x.strip()]
     model = args.model or detect_model(args.base_url, args.api_key)
     print(f"Benchmarking model={model} on {args.base_url}", flush=True)
     for name, prompts in WORKLOADS.items():
-        for n in (1, 2, 4):
+        for n in concs:
             runs = [run(args.base_url, args.api_key, prompts[:n], model, args.reasoning_effort) for _ in range(args.reps)]
             speeds = [r[0] for r in runs]
             print(

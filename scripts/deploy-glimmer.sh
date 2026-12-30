@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGE_TAG="${IMAGE_TAG:-localhost/paiton-halo:glimmer-r1.1}"
+IMAGE_TAG="${IMAGE_TAG:-localhost/paiton-halo:glimmer-r2}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8000/health}"
 QUADLET_SRC="${QUADLET_SRC:-${HOME}/.config/containers/systemd/paiton.container}"
 
