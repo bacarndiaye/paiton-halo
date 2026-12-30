@@ -104,11 +104,11 @@ class PaitonGlimmerModel(_stock.MuseGlimmerModel):
             raise ValueError('PAITON_GLIMMER_TAIL=sampled: a drafter tap behind the last two layers')
         # paiton-halo fast-vision: keep MLP2 fixed-scale fused kernels on all text prefill
         # and all decode steps (CUDA graphs), and fall back to per-token dynamic scaling
-        # only on eager multimodal prefill steps that carry actual image embeddings.
+        # only on eager multimodal prefill steps where embed_input_ids merged real images.
         mm_dynamic = (
             os.environ.get('PAITON_GLIMMER_MLP2_MM_DYNAMIC') == '1'
-            and inputs_embeds is not None
-            and inputs_embeds.shape[0] > 0
+            and getattr(self, 'pg_mm_active', False)
+            and not torch.cuda.is_current_stream_capturing()
         )
         for i, x in enumerate(layers):
             gu, down = (x.mlp.gate_up_proj, x.mlp.down_proj)
@@ -247,6 +247,8 @@ class PaitonGlimmerForConditionalGeneration(_stock.MuseGlimmerForCausalLM):
                 self.model.register_buffer('pg_mm', torch.zeros(vllm_config.scheduler_config.max_num_batched_tokens, dtype=torch.uint8), persistent=False)
 
     def forward(self, input_ids, positions, intermediate_tensors=None, inputs_embeds=None, **kwargs):
+        if inputs_embeds is None or torch.cuda.is_current_stream_capturing():
+            self.model.pg_mm_active = False
         if self.pg_tree is not None:
             if input_ids is None:
                 raise ValueError('PAITON_GLIMMER_TREE: a step without token ids')
@@ -295,8 +297,10 @@ class PaitonGlimmerForConditionalGeneration(_stock.MuseGlimmerForCausalLM):
             self.model.pg_mm[:self.pg_mm_set].zero_()
             self.pg_mm_set = 0
         if multimodal_embeddings is None or len(multimodal_embeddings) == 0:
+            self.model.pg_mm_active = False
             return self.pg_mm_zero[:0]
         self.pg_mm_set = input_ids.shape[0]
+        self.model.pg_mm_active = True
         self.model.pg_mm[:self.pg_mm_set].copy_(is_multimodal)
         return _merge_multimodal_embeddings(self.pg_mm_zero.expand(self.pg_mm_set, -1).clone(), multimodal_embeddings, is_multimodal)
 
