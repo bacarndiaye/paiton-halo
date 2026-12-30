@@ -217,7 +217,7 @@ def test_prefix_cache_long_session(url: str, key: str, model: str) -> None:
             "model": model,
             "reasoning_effort": "low",
             "temperature": 0.0,
-            "max_tokens": 512,
+            "max_tokens": 2048,
             "messages": [
                 {"role": "system", "content": "You are a precise Go code assistant."},
                 {"role": "user", "content": f"Codebase:\n{corpus}\n\nWhat is the value of SECRET_NEEDLE_ALPHA? Answer with the number only."},
@@ -225,7 +225,7 @@ def test_prefix_cache_long_session(url: str, key: str, model: str) -> None:
         },
     )
     txt_cold = res_cold["choices"][0]["message"]["content"] or ""
-    assert "739104" in txt_cold, f"Cold needle failed: {txt_cold!r}"
+    assert "739104" in txt_cold, f"Cold needle failed ({res_cold['choices'][0].get('finish_reason')}): {txt_cold!r}"
     ptok = res_cold["usage"]["prompt_tokens"]
 
     # Second turn reusing the exact same prefix
@@ -236,7 +236,7 @@ def test_prefix_cache_long_session(url: str, key: str, model: str) -> None:
             "model": model,
             "reasoning_effort": "low",
             "temperature": 0.0,
-            "max_tokens": 512,
+            "max_tokens": 2048,
             "messages": [
                 {"role": "system", "content": "You are a precise Go code assistant."},
                 {"role": "user", "content": f"Codebase:\n{corpus}\n\nWhat is the value of SECRET_NEEDLE_ALPHA? Answer with the number only."},
@@ -247,7 +247,7 @@ def test_prefix_cache_long_session(url: str, key: str, model: str) -> None:
     )
     txt_hot = res_hot["choices"][0]["message"]["content"] or ""
     cached = (res_hot.get("usage", {}).get("prompt_tokens_details") or {}).get("cached_tokens", 0)
-    assert "61" in txt_hot, f"Hot follow-up needle failed: {txt_hot!r}"
+    assert "61" in txt_hot, f"Hot follow-up needle failed ({res_hot['choices'][0].get('finish_reason')}): {txt_hot!r}"
     assert cached > ptok * 0.9, f"Expected prefix cache hit >90%, got {cached}/{ptok}"
     print(f"[PASS] Long-session prefix cache ({ptok} tok): cold={dt_cold:.2f}s -> hot={dt_hot:.2f}s ({cached}/{ptok} cached)")
 
